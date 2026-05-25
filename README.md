@@ -50,4 +50,4 @@ Contributions, issues, and feature requests are welcome! Feel free to check the 
 
 ## License
 
-This project is [MIT](https://github.com/yourusername/clipboard-manager/blob/main/LICENSE) licensed.
+This project is [MIT](https://github.com/yourusername/clipboard-manager/blob/main/LICENSE) EPSILON, LLC licensed.
