@@ -53,6 +53,23 @@ body, html {
   color: #888;
 }
 
+.search-input {
+  margin: 8px 16px 0;
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--item-border);
+  background: transparent;
+  color: var(--text-color);
+  font-size: 13px;
+  font-family: inherit;
+  outline: none;
+  flex-shrink: 0;
+}
+
+.search-input:focus {
+  border-color: var(--accent);
+}
+
 .list {
   flex-grow: 1;
   overflow-y: auto;

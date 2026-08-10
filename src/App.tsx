@@ -58,6 +58,7 @@ function App() {
     return [];
   });
   const [copiedId, setCopiedId] = useState<number | null>(null);
+  const [query, setQuery] = useState("");
 
   useEffect(() => {
     localStorage.setItem("clipboard-history", JSON.stringify(items));
@@ -87,6 +88,10 @@ function App() {
     };
   }, []);
 
+  const filteredItems = items.filter((item) =>
+    item.text.toLowerCase().includes(query.toLowerCase())
+  );
+
   const handleCopy = async (id: number, text: string) => {
     try {
       await writeText(text);
@@ -105,11 +110,20 @@ function App() {
       <header className="header">
         <h1>Clipboard History</h1>
       </header>
+      <input
+        className="search-input"
+        type="text"
+        placeholder="Search clipboard history…"
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+      />
       <div className="list">
-        {items.length === 0 ? (
-          <div className="empty-state">Nothing copied yet</div>
+        {filteredItems.length === 0 ? (
+          <div className="empty-state">
+            {items.length === 0 ? "Nothing copied yet" : "No matches"}
+          </div>
         ) : (
-          items.map((item) => (
+          filteredItems.map((item) => (
             <div
               key={item.id}
               className={`item ${copiedId === item.id ? "copied" : ""}`}
