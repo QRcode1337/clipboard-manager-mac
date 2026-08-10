@@ -78,7 +78,7 @@ function App() {
             timestamp: new Date(),
           },
           ...prev,
-        ].slice(0, 100); // keep last 100 items
+        ].slice(0, 500); // keep last 500 items
       });
     });
 
