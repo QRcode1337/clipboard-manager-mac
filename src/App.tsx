@@ -97,9 +97,6 @@ function App() {
       await writeText(text);
       setCopiedId(id);
       setTimeout(() => setCopiedId(null), 1500);
-      
-      const { getCurrentWindow } = await import('@tauri-apps/api/window');
-      getCurrentWindow().hide();
     } catch (e) {
       console.error("Failed to copy", e);
     }
