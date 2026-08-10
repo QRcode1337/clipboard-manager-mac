@@ -53,6 +53,23 @@ body, html {
   color: #888;
 }
 
+.search-input {
+  margin: 8px 16px 0;
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--item-border);
+  background: transparent;
+  color: var(--text-color);
+  font-size: 13px;
+  font-family: inherit;
+  outline: none;
+  flex-shrink: 0;
+}
+
+.search-input:focus {
+  border-color: var(--accent);
+}
+
 .list {
   flex-grow: 1;
   overflow-y: auto;
@@ -69,19 +86,32 @@ body, html {
 }
 
 .item {
-  padding: 10px 16px;
+  padding: 12px 16px;
   margin: 0 8px;
   border-radius: 6px;
-  cursor: default;
+  cursor: pointer;
   transition: background-color 0.15s ease;
   position: relative;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
+  gap: 8px;
+}
+
+.item-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
 }
 
 .item:hover {
   background-color: var(--item-bg-hover);
+}
+
+.item.selected {
+  background-color: var(--item-bg-hover);
+  box-shadow: inset 3px 0 0 var(--accent);
 }
 
 .item-content {
@@ -90,6 +120,12 @@ body, html {
   white-space: pre-wrap;
   word-break: break-word;
   opacity: 0.9;
+}
+
+.item-timestamp {
+  font-size: 11px;
+  color: #888;
+  opacity: 0.8;
 }
 
 .item.copied {
