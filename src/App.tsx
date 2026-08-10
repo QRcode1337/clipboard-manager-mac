@@ -9,12 +9,48 @@ interface ClipboardItem {
   timestamp: Date;
 }
 
+function formatRelativeTime(date: Date): string {
+  const now = new Date();
+  const diffMs = now.getTime() - date.getTime();
+  const diffSec = Math.floor(diffMs / 1000);
+  const diffMin = Math.floor(diffSec / 60);
+  const diffHour = Math.floor(diffMin / 60);
+
+  if (diffSec < 60) return "Just now";
+  if (diffMin < 60) return `${diffMin}m ago`;
+  if (diffHour < 24) return `${diffHour}h ago`;
+
+  const yesterday = new Date(now);
+  yesterday.setDate(now.getDate() - 1);
+  const isYesterday =
+    date.getFullYear() === yesterday.getFullYear() &&
+    date.getMonth() === yesterday.getMonth() &&
+    date.getDate() === yesterday.getDate();
+
+  const time = date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+
+  if (isYesterday) return `Yesterday, ${time}`;
+
+  const sameYear = date.getFullYear() === now.getFullYear();
+  const dateLabel = date.toLocaleDateString([], {
+    month: "short",
+    day: "numeric",
+    year: sameYear ? undefined : "numeric",
+  });
+
+  return `${dateLabel}, ${time}`;
+}
+
 function App() {
   const [items, setItems] = useState<ClipboardItem[]>(() => {
     const saved = localStorage.getItem("clipboard-history");
     if (saved) {
       try {
-        return JSON.parse(saved);
+        const parsed = JSON.parse(saved);
+        return parsed.map((item: { id: number; text: string; timestamp: string }) => ({
+          ...item,
+          timestamp: new Date(item.timestamp),
+        }));
       } catch (e) {
         return [];
       }
@@ -77,12 +113,16 @@ function App() {
             <div
               key={item.id}
               className={`item ${copiedId === item.id ? "copied" : ""}`}
+              title={item.timestamp.toLocaleString()}
               onClick={() => handleCopy(item.id, item.text)}
             >
-              <div className="item-content">
-                {item.text.length > 150
-                  ? item.text.substring(0, 150) + "..."
-                  : item.text}
+              <div className="item-main">
+                <div className="item-content">
+                  {item.text.length > 150
+                    ? item.text.substring(0, 150) + "..."
+                    : item.text}
+                </div>
+                <div className="item-timestamp">{formatRelativeTime(item.timestamp)}</div>
               </div>
               {copiedId === item.id && <span className="copy-badge">Copied!</span>}
             </div>
