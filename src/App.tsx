@@ -62,6 +62,7 @@ function App() {
   const [query, setQuery] = useState("");
   const [selectedIndex, setSelectedIndex] = useState(0);
   const itemRefs = useRef<Map<number, HTMLDivElement>>(new Map());
+  const selectedIdRef = useRef<number | null>(null);
 
   useEffect(() => {
     localStorage.setItem("clipboard-history", JSON.stringify(items));
@@ -102,10 +103,18 @@ function App() {
   useEffect(() => {
     const selected = filteredItems[selectedIndex];
     if (selected) {
+      selectedIdRef.current = selected.id;
       itemRefs.current.get(selected.id)?.scrollIntoView({ block: "nearest" });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedIndex]);
+
+  useEffect(() => {
+    if (selectedIdRef.current === null) return;
+    const idx = filteredItems.findIndex((item) => item.id === selectedIdRef.current);
+    setSelectedIndex(idx === -1 ? 0 : idx);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [items]);
 
   const handleCopy = async (id: number, text: string) => {
     try {
