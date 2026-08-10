@@ -109,6 +109,11 @@ body, html {
   background-color: var(--item-bg-hover);
 }
 
+.item.selected {
+  background-color: var(--item-bg-hover);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
 .item-content {
   font-size: 13px;
   line-height: 1.4;

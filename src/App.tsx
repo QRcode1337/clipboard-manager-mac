@@ -1,6 +1,7 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { listen } from "@tauri-apps/api/event";
 import { writeText } from "@tauri-apps/plugin-clipboard-manager";
+import { getCurrentWindow } from "@tauri-apps/api/window";
 import "./App.css";
 
 interface ClipboardItem {
@@ -59,6 +60,8 @@ function App() {
   });
   const [copiedId, setCopiedId] = useState<number | null>(null);
   const [query, setQuery] = useState("");
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  const itemRefs = useRef<Map<number, HTMLDivElement>>(new Map());
 
   useEffect(() => {
     localStorage.setItem("clipboard-history", JSON.stringify(items));
@@ -92,6 +95,18 @@ function App() {
     item.text.toLowerCase().includes(query.toLowerCase())
   );
 
+  useEffect(() => {
+    setSelectedIndex(0);
+  }, [query]);
+
+  useEffect(() => {
+    const selected = filteredItems[selectedIndex];
+    if (selected) {
+      itemRefs.current.get(selected.id)?.scrollIntoView({ block: "nearest" });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedIndex]);
+
   const handleCopy = async (id: number, text: string) => {
     try {
       await writeText(text);
@@ -101,6 +116,28 @@ function App() {
       console.error("Failed to copy", e);
     }
   };
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        setSelectedIndex((prev) => Math.min(prev + 1, filteredItems.length - 1));
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        setSelectedIndex((prev) => Math.max(prev - 1, 0));
+      } else if (e.key === "Enter") {
+        const item = filteredItems[selectedIndex];
+        if (item) {
+          handleCopy(item.id, item.text);
+        }
+      } else if (e.key === "Escape") {
+        getCurrentWindow().hide();
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [filteredItems, selectedIndex]);
 
   return (
     <div className="container">
@@ -120,12 +157,21 @@ function App() {
             {items.length === 0 ? "Nothing copied yet" : "No matches"}
           </div>
         ) : (
-          filteredItems.map((item) => (
+          filteredItems.map((item, index) => (
             <div
               key={item.id}
-              className={`item ${copiedId === item.id ? "copied" : ""}`}
+              ref={(el) => {
+                if (el) itemRefs.current.set(item.id, el);
+                else itemRefs.current.delete(item.id);
+              }}
+              className={`item ${copiedId === item.id ? "copied" : ""} ${
+                index === selectedIndex ? "selected" : ""
+              }`}
               title={item.timestamp.toLocaleString()}
-              onClick={() => handleCopy(item.id, item.text)}
+              onClick={() => {
+                setSelectedIndex(index);
+                handleCopy(item.id, item.text);
+              }}
             >
               <div className="item-main">
                 <div className="item-content">
